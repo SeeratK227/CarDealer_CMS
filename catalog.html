@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Management - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}" class="active">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Service catalog</h1>
+    <h2>Parts</h2>
+    <form class="box" method="post" action="{{ url_for('add_part') }}">
+     <label>Part no<input name="partno" required></label><label>Name<input name="name" required></label>
+     <label>Unit price<input name="price" type="number" step="0.01" required></label><button>Add part</button></form>
+    <table><tr><th>Part no</th><th>Name</th><th>Unit price</th><th>Change price</th></tr>
+    {% for p in parts %}<tr><td>{{ p.PartNo }}</td><td>{{ p.PartName }}</td><td>${{ p.UnitPrice }}</td>
+     <td><form class="inline" method="post" action="{{ url_for('part_price', partno=p.PartNo) }}">
+     <input name="price" type="number" step="0.01" size="6" required><button>Update</button></form></td></tr>{% endfor %}</table>
+    <h2>Tasks (diagnostic tests and part replacements)</h2>
+    <form class="box" method="post" action="{{ url_for('add_task') }}">
+     <label>Description<input name="desc" required></label>
+     <label>Labor hours<input name="hours" type="number" step="0.1" required></label>
+     <label>Part replaced (leave empty for a diagnostic test)<select name="partno"><option value="">-- none: diagnostic test --</option>
+     {% for p in parts %}<option value="{{ p.PartNo }}">{{ p.PartName }}</option>{% endfor %}</select></label>
+     <button>Add task</button></form>
+    <table><tr><th>ID</th><th>Description</th><th>Hours</th><th>Type</th><th>Part</th></tr>
+    {% for t in tasks %}<tr><td>{{ t.TaskID }}</td><td>{{ t.Description }}</td><td>{{ t.LaborHours }}</td><td>{{ t.kind }}</td><td>{{ t.PartNo or '' }}</td></tr>{% endfor %}</table>
+    <h2>Service packages</h2>
+    <form class="box" method="post" action="{{ url_for('add_package') }}">
+     <label>Package name<input name="name" required></label><label>Car age (years)<input name="age" type="number" required></label>
+     <button>Create package</button></form>
+    <table><tr><th>Package</th><th>Car age</th><th></th></tr>
+    {% for p in packages %}<tr><td>{{ p.PackageName }}</td><td>{{ p.CarAge }}</td><td><a href="{{ url_for('package', pid=p.PackageID) }}">Edit tasks</a></td></tr>{% endfor %}</table>
+  </main>
+</body>
+</html>

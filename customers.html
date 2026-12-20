@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}" class="active">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Customers</h1>
+    <form class="box" method="get">
+     <label>Search name or email<input name="q" value="{{ q }}"></label>
+     <button>Search</button> <a class="btn" href="{{ url_for('customer_form') }}">+ New customer</a>
+    </form>
+    <h2>Customer report</h2>
+    <table>
+    <tr><th>Name</th><th>Contact</th><th>Last purchase</th><th>Cars bought</th><th>Total spent</th><th>Total profit</th><th>Last appointment</th><th></th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.FirstName }} {{ r.LastName }}</td>
+     <td>{{ r.phones or '-' }}<br>{{ r.Email or '' }}<br>{{ r.Street }}, {{ r.City }} {{ r.State }} {{ r.Zip }}</td>
+     <td>{{ r.last_purchase or '-' }}</td><td>{{ r.num_cars }}</td>
+     <td>${{ r.total_spent }}</td><td>${{ r.total_profit }}</td><td>{{ r.last_appt or '-' }}</td>
+     <td><a href="{{ url_for('customer_detail', cid=r.CustomerID) }}">Open</a></td></tr>
+    {% else %}<tr><td colspan="8">No customers found. Add one with "New customer".</td></tr>{% endfor %}
+    </table>
+  </main>
+</body>
+</html>

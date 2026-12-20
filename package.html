@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service package - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}" class="active">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>{{ p.PackageName }} (car age {{ p.CarAge }})</h1>
+    <form class="box" method="post" action="{{ url_for('package_add_task', pid=p.PackageID) }}">
+     <label>Task<select name="task">{% for t in all_tasks %}<option value="{{ t.TaskID }}">{{ t.Description }} ({{ t.LaborHours }} h)</option>{% endfor %}</select></label>
+     <label>Quantity<input name="qty" type="number" value="1" min="1"></label><button>Add task to package</button></form>
+    <table><tr><th>Task</th><th>Hours each</th><th>Quantity</th><th>Hours total</th><th></th></tr>
+    {% for i in items %}<tr><td>{{ i.Description }}</td><td>{{ i.LaborHours }}</td><td>{{ i.Quantity }}</td><td>{{ i.hours }}</td>
+     <td><form class="inline" method="post" action="{{ url_for('package_remove_task', pid=p.PackageID, tid=i.TaskID) }}"><button class="red">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="5">No tasks yet.</td></tr>{% endfor %}</table>
+    <p><b>Estimated hours for this package: {{ est }}</b></p>
+    <a href="{{ url_for('catalog') }}">Back to catalog</a>
+  </main>
+</body>
+</html>

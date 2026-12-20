@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales bill - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}" class="active">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <div class="bill"><h1>Sales bill #{{ s.SaleID }}</h1>
+    <p><b>Customer:</b> {{ s.FirstName }} {{ s.LastName }}<br>{{ s.Street }}, {{ s.City }} {{ s.State }} {{ s.Zip }}<br>{{ s.Email }}</p>
+    <p><b>Car:</b> {{ s.Year }} {{ s.Make }} {{ s.Model }}, {{ s.Color }}<br><b>VIN:</b> {{ s.VIN }}</p>
+    <p><b>Date:</b> {{ s.SaleDate }}</p>
+    <h2>Total price: ${{ s.SoldPrice }}</h2></div>
+    <p class="noprint"><button onclick="window.print()">Print bill</button></p>
+  </main>
+</body>
+</html>

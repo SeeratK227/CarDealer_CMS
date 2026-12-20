@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}" class="active">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Service appointments (Application 2)</h1>
+    <form class="box" method="post">
+     <label>Customer<select name="customer">{% for c in customers %}<option value="{{ c.CustomerID }}">{{ c.LastName }}, {{ c.FirstName }}</option>{% endfor %}</select></label>
+     <label>Car<select name="vin">{% for k in cars %}<option value="{{ k.VIN }}">{{ k.Make }} {{ k.Model }} {{ k.Year }} - {{ k.VIN }}</option>{% endfor %}</select></label>
+     <label>Package<select name="package">{% for p in packages %}<option value="{{ p.PackageID }}">{{ p.PackageName }}</option>{% endfor %}</select></label>
+     <label>Date and time<input type="datetime-local" name="when" required></label>
+     <button>Book appointment</button></form>
+    <table><tr><th>Scheduled</th><th>Customer</th><th>Package</th><th>VIN</th><th>Duration (min)</th><th>Bill so far</th><th></th></tr>
+    {% for r in rows %}<tr><td>{{ r.ScheduledDateTime }}</td><td>{{ r.FirstName }} {{ r.LastName }}</td><td>{{ r.PackageName }}</td><td>{{ r.VIN }}</td>
+     <td>{{ r.minutes if r.minutes is not none else '-' }}</td><td>${{ r.total_bill }}</td>
+     <td><a href="{{ url_for('appointment', aid=r.ApptID) }}">Open</a></td></tr>{% endfor %}</table>
+  </main>
+</body>
+</html>

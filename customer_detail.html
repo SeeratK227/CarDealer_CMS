@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer details - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}" class="active">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>{{ c.FirstName }} {{ c.LastName }}</h1>
+    {% if c.DeletedAt %}<div class="flash">This customer is in the Trash (since {{ c.DeletedAt }}). <a href="{{ url_for('trash') }}">Open the Trash to restore</a>.</div>{% endif %}
+    <p>Phones: {{ c.phones or '-' }} | Email: {{ c.Email or '-' }}<br>
+     Address: {{ c.Street }}, {{ c.City }} {{ c.State }} {{ c.Zip }}</p>
+    <p>Last purchase: {{ c.last_purchase or '-' }} | Cars bought: {{ c.num_cars }} | Total spent: ${{ c.total_spent }} |
+     Profit from customer: ${{ c.total_profit }} | Last appointment: {{ c.last_appt or '-' }}</p>
+    <a class="btn" href="{{ url_for('customer_form', cid=c.CustomerID) }}">Edit customer</a>
+    <form class="inline" method="post" action="{{ url_for('customer_delete', cid=c.CustomerID) }}"
+     onsubmit="return confirm('Move this customer to the Trash?')"><button class="red">Move to Trash</button></form>
+    <h2>Purchases</h2>
+    <table><tr><th>Date</th><th>Car</th><th>VIN</th><th>Price</th><th>Bill</th></tr>
+    {% for s in sales %}<tr><td>{{ s.SaleDate }}</td><td>{{ s.Make }} {{ s.Model }} {{ s.Year }}</td><td>{{ s.VIN }}</td>
+     <td>${{ s.SoldPrice }}</td><td><a href="{{ url_for('sale_bill', sid=s.SaleID) }}">View</a></td></tr>
+    {% else %}<tr><td colspan="5">No purchases.</td></tr>{% endfor %}</table>
+    <h2>Appointments</h2>
+    <table><tr><th>When</th><th>Package</th><th>VIN</th><th></th></tr>
+    {% for a in appts %}<tr><td>{{ a.ScheduledDateTime }}</td><td>{{ a.PackageName }}</td><td>{{ a.VIN }}</td>
+     <td><a href="{{ url_for('appointment', aid=a.ApptID) }}">Open</a></td></tr>
+    {% else %}<tr><td colspan="4">No appointments.</td></tr>{% endfor %}</table>
+  </main>
+</body>
+</html>

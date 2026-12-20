@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Reports - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}" class="active">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Sales statistics (Application 3)</h1>
+    <form class="box" method="get">
+     <label>Begin date<input type="date" name="start" value="{{ start or '' }}" required></label>
+     <label>End date<input type="date" name="end" value="{{ end or '' }}" required></label><button>Show statistics</button></form>
+    {% if rows is not none %}
+    <h2>{{ start }} to {{ end }}</h2>
+    <table><tr><th>Make</th><th>Model</th><th>Year</th><th>Cars sold</th><th>Profit</th></tr>
+    {% for r in rows %}<tr><td>{{ r.Make }}</td><td>{{ r.Model }}</td><td>{{ r.Year }}</td><td>{{ r.cars_sold }}</td><td>${{ r.profit }}</td></tr>
+    {% else %}<tr><td colspan="5">No sales in this period.</td></tr>{% endfor %}</table>{% endif %}
+  </main>
+</body>
+</html>

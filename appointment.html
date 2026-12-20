@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}" class="active">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Appointment #{{ a.ApptID }}</h1>
+    <p>{{ a.FirstName }} {{ a.LastName }} | {{ a.Year }} {{ a.Make }} {{ a.Model }} ({{ a.VIN }}) | Package: {{ a.PackageName }}<br>
+     Scheduled: {{ a.ScheduledDateTime }} | Estimated hours: {{ est }}<br>
+     Drop-off: {{ a.DropOffTime or 'not yet' }} | Pick-up: {{ a.PickUpTime or 'not yet' }}
+     {% if a.minutes is not none %}| Service duration: {{ a.minutes }} min{% endif %}</p>
+    <form class="inline" method="post" action="{{ url_for('dropoff', aid=a.ApptID) }}"><button>Car arrived (record drop-off)</button></form>
+    <form class="inline" method="post" action="{{ url_for('pickup', aid=a.ApptID) }}"><button>Owner picking up (record pick-up and show bill)</button></form>
+    <form class="box" style="margin-top:12px" method="post" action="{{ url_for('reschedule', aid=a.ApptID) }}">
+     <label>Reschedule to<input type="datetime-local" name="when" required></label><button>Reschedule</button></form>
+
+    <h2>Service lines</h2>
+    <form class="box" method="post" action="{{ url_for('add_package_lines', aid=a.ApptID) }}">
+     <label>Labor rate ($/hour)<input name="rate" type="number" step="0.01" value="100"></label>
+     <button>Add all tasks from the package</button></form>
+    <table><tr><th>#</th><th>Task</th><th>Qty</th><th>Hours</th><th>Rate</th><th>Labor</th><th>Parts</th><th>Add-on</th><th>Line total</th><th></th></tr>
+    {% for l in lines %}<tr><td>{{ l.LineNo }}</td><td>{{ l.Description }}</td><td>{{ l.Quantity }}</td><td>{{ l.ActualLaborHours }}</td>
+     <td>${{ l.LaborRate }}</td><td>${{ l.labor_charge }}</td><td>${{ l.PartCharge }}</td><td>{{ 'Yes' if l.IsAddOn else '' }}</td><td>${{ l.line_total }}</td>
+     <td><form class="inline" method="post" action="{{ url_for('delete_line', aid=a.ApptID, ln=l.LineNo) }}"><button class="red">Delete</button></form></td></tr>
+    {% else %}<tr><td colspan="10">No lines yet.</td></tr>{% endfor %}
+    <tr><th colspan="8">Total</th><th colspan="2">${{ total }}</th></tr></table>
+
+    <h2>Add an extra service found after the tests</h2>
+    <form class="box" method="post" action="{{ url_for('add_line', aid=a.ApptID) }}">
+     <label>Task<select name="task">{% for t in tasks %}<option value="{{ t.TaskID }}">{{ t.Description }}</option>{% endfor %}</select></label>
+     <label>Quantity<input name="qty" type="number" value="1" min="1"></label>
+     <label>Actual labor hours<input name="hours" type="number" step="0.1" required></label>
+     <label>Labor rate<input name="rate" type="number" step="0.01" value="100"></label>
+     <label>Part charge<input name="part" type="number" step="0.01" value="0"></label>
+     <label>Add-on?<input name="addon" type="checkbox" checked></label>
+     <button>Add line</button></form>
+  </main>
+</body>
+</html>

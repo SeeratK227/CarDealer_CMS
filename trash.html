@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trash - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}" class="active">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Trash</h1>
+    <p class="sub">Deleted customers stay here for {{ days }} days. You can restore them or delete them permanently.</p>
+    <table>
+      <tr><th>Customer</th><th>Email</th><th>Deleted on</th><th>Time left</th><th>Records</th><th></th></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.FirstName }} {{ r.LastName }}</td><td>{{ r.Email or '-' }}</td><td>{{ r.DeletedAt }}</td>
+        <td>{{ r.days_left if r.days_left > 0 else 0 }} days</td>
+        <td>{{ r.num_sales }} sales, {{ r.num_appts }} appointments</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('trash_restore', cid=r.CustomerID) }}"><button>Restore</button></form>
+          {% if r.num_sales == 0 and r.num_appts == 0 %}
+          <form class="inline" method="post" action="{{ url_for('trash_purge', cid=r.CustomerID) }}"
+                onsubmit="return confirm('Permanently delete this customer? This cannot be undone.')"><button class="red">Delete forever</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="6">The Trash is empty.</td></tr>{% endfor %}
+    </table>
+    <p class="sub" style="font-size:14px">Customers who have sales or appointments can only be restored, because those records must keep their customer.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}" class="active">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Dashboard</h1>
+    <p class="sub">Welcome to your Car Dealer Management System.</p>
+    <div class="grid">
+     <a class="card" href="{{ url_for('customers') }}"><h3>Customers</h3><span>Manage customer information.</span><small>{{ counts.CUSTOMER }} customers</small></a>
+     <a class="card" href="{{ url_for('cars') }}"><h3>Vehicles</h3><span>View dealership inventory.</span><small>{{ counts.CAR }} cars</small></a>
+     <a class="card" href="{{ url_for('sales') }}"><h3>Car Sales</h3><span>Record and manage vehicle sales.</span><small>{{ counts.SALE }} sales</small></a>
+     <a class="card" href="{{ url_for('appointments') }}"><h3>Appointments</h3><span>Schedule vehicle services.</span><small>{{ counts.APPOINTMENT }} appointments</small></a>
+     <a class="card" href="{{ url_for('catalog') }}"><h3>Service Management</h3><span>Manage packages, parts and labor.</span></a>
+     <a class="card" href="{{ url_for('stats') }}"><h3>Sales Reports</h3><span>View sales and profit statistics.</span></a>
+    </div>
+  </main>
+</body>
+</html>

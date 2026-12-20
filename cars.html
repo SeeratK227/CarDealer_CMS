@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicles - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}" class="active">Vehicles</a>
+    <a href="{{ url_for('sales') }}">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Cars and car types</h1>
+    <h2>1. Add a car type (make, model, year)</h2>
+    <form class="box" method="post" action="{{ url_for('add_car_type') }}">
+     <label>Make<input name="make" required></label><label>Model<input name="model" required></label>
+     <label>Year<input name="year" type="number" required></label><button>Add car type</button></form>
+    <h2>2. Add a car</h2>
+    <form class="box" method="post" action="{{ url_for('add_car') }}">
+     <label>VIN<input name="vin" maxlength="17" required></label><label>Color<input name="color"></label>
+     <label>Car type<select name="cartype">{% for t in types %}<option value="{{ t.CarTypeID }}">{{ t.Make }} {{ t.Model }} {{ t.Year }}</option>{% endfor %}</select></label>
+     <button>Add car</button></form>
+    <h2>All cars</h2>
+    <table><tr><th>VIN</th><th>Car</th><th>Color</th><th>Sold by us?</th><th>Change color</th></tr>
+    {% for r in rows %}<tr><td>{{ r.VIN }}</td><td>{{ r.Make }} {{ r.Model }} {{ r.Year }}</td><td>{{ r.Color }}</td>
+     <td>{{ 'Yes' if r.sold else 'No' }}</td>
+     <td><form class="inline" method="post" action="{{ url_for('car_color', vin=r.VIN) }}">
+      <input name="color" size="8" required><button>Update</button></form></td></tr>{% endfor %}</table>
+  </main>
+</body>
+</html>

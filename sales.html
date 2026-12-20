@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Sales - Car Dealer CRM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">Car Dealer CRM</div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('customers') }}">Customers</a>
+    <a href="{{ url_for('cars') }}">Vehicles</a>
+    <a href="{{ url_for('sales') }}" class="active">Car Sales</a>
+    <a href="{{ url_for('appointments') }}">Appointments</a>
+    <a href="{{ url_for('catalog') }}">Service Management</a>
+    <a href="{{ url_for('stats') }}">Sales Reports</a>
+      <a href="{{ url_for('trash') }}">Trash</a>
+  </aside>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <h1>Sales (Application 1)</h1>
+    <p>New buyer? <a href="{{ url_for('customer_form') }}">Add the customer first</a>. New car? <a href="{{ url_for('cars') }}">Add the car first</a>.</p>
+    <form class="box" method="post">
+     <label>Customer<select name="customer">{% for c in customers %}<option value="{{ c.CustomerID }}">{{ c.LastName }}, {{ c.FirstName }}</option>{% endfor %}</select></label>
+     <label>Car (unsold)<select name="vin">{% for k in free_cars %}<option value="{{ k.VIN }}">{{ k.Make }} {{ k.Model }} {{ k.Year }} - {{ k.Color }} - {{ k.VIN }}</option>{% endfor %}</select></label>
+     <label>Sale date<input type="date" name="date" required></label>
+     <label>Sold price<input type="number" step="0.01" name="price" required></label>
+     <label>Dealer cost<input type="number" step="0.01" name="cost" required></label>
+     <button>Record sale and show bill</button></form>
+    <h2>All sales</h2>
+    <table><tr><th>Date</th><th>Customer</th><th>Car</th><th>Price</th><th>Profit</th><th></th></tr>
+    {% for r in rows %}<tr><td>{{ r.SaleDate }}</td><td>{{ r.FirstName }} {{ r.LastName }}</td><td>{{ r.Make }} {{ r.Model }} {{ r.Year }}</td>
+     <td>${{ r.SoldPrice }}</td><td>${{ r.profit }}</td>
+     <td><a href="{{ url_for('sale_bill', sid=r.SaleID) }}">Bill</a>
+     <form class="inline" method="post" action="{{ url_for('sale_delete', sid=r.SaleID) }}" onsubmit="return confirm('Delete sale?')"><button class="red">Delete</button></form></td></tr>{% endfor %}</table>
+  </main>
+</body>
+</html>
